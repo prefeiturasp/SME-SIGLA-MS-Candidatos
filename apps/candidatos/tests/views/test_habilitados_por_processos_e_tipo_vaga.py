@@ -6,9 +6,10 @@ import uuid
 from unittest.mock import patch
 
 from candidatos.api.views.habilitados import HabilitadosViewSet
+from django.contrib.auth.models import User
 from django.urls import reverse
 from rest_framework import status
-from rest_framework.test import APIRequestFactory
+from rest_framework.test import APIRequestFactory, force_authenticate
 
 SERVICE = (
     "candidatos.api.views.habilitados."
@@ -23,6 +24,7 @@ def _post(payload: dict):
         payload,
         format="json",
     )
+    force_authenticate(request, user=User(username="testuser"))
     view = HabilitadosViewSet.as_view({"post": "por_processos_e_tipo_vaga"})
     return view(request)
 
