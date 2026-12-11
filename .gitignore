@@ -146,3 +146,25 @@ staticfiles/
 # OS
 .DS_Store
 Thumbs.db
+
+# Segurança: variações de .env, bancos locais, chaves, credenciais e dumps
+.env.*
+!.env.example
+*.sqlite3
+*.db
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+credentials*.json
+secrets*.json
+service-account*.json
+*.sql
+*.dump
+*.rdb
+node_modules/
+logs/
+.claude/settings.local.json
+CLAUDE.local.md

@@ -746,7 +746,10 @@ class HabilitadosViewSet(viewsets.ModelViewSet):
         except Exception as exc:
             logger.exception(f"Erro ao salvar lotes | erro={exc}")
             return Response(
-                {"mensagem": "Erro ao salvar lotes.", "detail": str(exc)},
+                {
+                    "mensagem": "Erro ao salvar lotes.",
+                    "detail": "Erro interno ao salvar lotes.",
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
         return Response(
