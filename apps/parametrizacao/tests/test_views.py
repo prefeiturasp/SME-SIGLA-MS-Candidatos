@@ -16,7 +16,11 @@ pytestmark = pytest.mark.django_db
 @pytest.fixture
 def api_client() -> Any:
     """Cliente HTTP para requisições de teste."""
-    return APIClient()
+    from django.contrib.auth.models import User
+
+    client = APIClient()
+    client.force_authenticate(user=User(username="testuser"))
+    return client
 
 
 @pytest.fixture

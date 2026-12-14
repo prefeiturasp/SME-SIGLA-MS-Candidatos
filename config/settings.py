@@ -18,10 +18,8 @@ AMBIENTE_APLICACAO = os.environ.get("AMBIENTE_APLICACAO", DJANGO_ENVIRONMENT)
 BASE_DIR = Path(__file__).resolve().parent.parent
 # Adiciona a pasta 'apps' ao sys.path do Python
 sys.path.insert(0, os.path.join(BASE_DIR, "apps"))
-SECRET_KEY = os.environ.get(
-    "SECRET_KEY", "django-insecure-your-secret-key-here"
-)
-DEBUG = os.environ.get("DEBUG", "True").lower() == "true"
+SECRET_KEY = os.environ["SECRET_KEY"]
+DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
 ALLOWED_HOSTS = [
     "localhost",
     "127.0.0.1",
@@ -102,7 +100,7 @@ else:
             "ENGINE": DB_ENGINE,
             "NAME": os.environ.get("DB_NAME", "db_sigla"),
             "USER": os.environ.get("DB_USER", "postgres"),
-            "PASSWORD": os.environ.get("DB_PASSWORD", "postgres"),
+            "PASSWORD": os.environ.get("DB_PASSWORD", ""),
             "HOST": os.environ.get("DB_HOST", "localhost"),
             "PORT": os.environ.get("DB_PORT", "5432"),
         }
@@ -162,26 +160,20 @@ REST_FRAMEWORK = {
         "rest_framework.authentication.SessionAuthentication",
         "rest_framework.authentication.BasicAuthentication",
         "rest_framework_simplejwt.authentication.JWTAuthentication",
-        # "sigla_sdk.autenticacao.authentication.ApiKeyAuthentication",
+        "sigla_sdk.autenticacao.authentication.ApiKeyAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
-        # 'rest_framework.permissions.IsAuthenticated',
-        "rest_framework.permissions.AllowAny",
+        "rest_framework.permissions.IsAuthenticated",
     ],
     "DEFAULT_SCHEMA_CLASS": "core.openapi.EsquemaAutomatico",
 }
 
 # CORS settings
-CORS_ALLOW_ALL_ORIGINS = DEBUG
-CORS_ALLOWED_ORIGINS = (
-    os.environ.get("CORS_ALLOWED_ORIGINS", "").split(",")
-    if os.environ.get("CORS_ALLOWED_ORIGINS")
-    else []
-)
-
+CORS_ALLOW_ALL_ORIGINS = False
 CORS_ALLOWED_ORIGINS = [
-    "https://qa-sigla.sme.prefeitura.sp.gov.br",
-    "https://hom-sigla.sme.prefeitura.sp.gov.br",
+    origin.strip()
+    for origin in os.environ.get("CORS_ALLOWED_ORIGINS", "").split(",")
+    if origin.strip()
 ]
 
 # Audit Log settings
@@ -254,9 +246,25 @@ ELASTIC_APM = {
         "ELASTIC_APM_ENVIRONMENT", AMBIENTE_APLICACAO
     ),
     "ENABLED": os.environ.get("ELASTIC_APM_ENABLED", "0") == "1",
-    "CAPTURE_BODY": os.environ.get("ELASTIC_APM_CAPTURE_BODY", "all"),
-    "CAPTURE_HEADERS": os.environ.get("ELASTIC_APM_CAPTURE_HEADERS", "1")
+    "CAPTURE_BODY": os.environ.get("ELASTIC_APM_CAPTURE_BODY", "off"),
+    "CAPTURE_HEADERS": os.environ.get("ELASTIC_APM_CAPTURE_HEADERS", "0")
     == "1",
+    "SANITIZE_FIELD_NAMES": [
+        "password",
+        "passwd",
+        "secret",
+        "token",
+        "authorization",
+        "api_key",
+        "x-api-key",
+        "cookie",
+        "set-cookie",
+        "cpf",
+        "rg",
+        "email",
+        "telefone",
+        "celular",
+    ],
     "TRANSACTION_SAMPLE_RATE": float(
         os.environ.get("ELASTIC_APM_TRANSACTION_SAMPLE_RATE", "0.3")
     ),
@@ -423,10 +431,7 @@ SPECTACULAR_SETTINGS = {
     "SERVE_PERMISSIONS": ["rest_framework.permissions.AllowAny"],
 }
 
-JWT_SIGNING_KEY = os.environ.get(
-    "JWT_SIGNING_KEY",
-    os.environ.get("SECRET_KEY", "fallback-só-dev"),
-)
+JWT_SIGNING_KEY = os.environ.get("JWT_SIGNING_KEY", SECRET_KEY)
 
 SIMPLE_JWT = {
     "SIGNING_KEY": JWT_SIGNING_KEY,
@@ -436,10 +441,10 @@ SIMPLE_JWT = {
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
 
-API_KEY = os.environ.get("API_KEY", "api-key-candidatos")
+API_KEY = os.environ.get("API_KEY", "")
 API_KEY_HEADER = os.environ.get("API_KEY_HEADER", "X-API-Key")
 
 ESCOLHAS_API_URL = os.environ.get("ESCOLHAS_API_URL", "http://localhost:8004")
-ESCOLHAS_API_KEY = os.environ.get("ESCOLHAS_API_KEY", "api-key-escolhas")
+ESCOLHAS_API_KEY = os.environ.get("ESCOLHAS_API_KEY", "")
 AGENDAS_API_URL = os.environ.get("AGENDAS_API_URL", "http://localhost:8005")
-AGENDAS_API_KEY = os.environ.get("AGENDA_API_KEY", "api-key-agenda")
+AGENDAS_API_KEY = os.environ.get("AGENDA_API_KEY", "")

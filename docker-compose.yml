@@ -13,11 +13,10 @@ services:
     depends_on:
       - db
     environment:
-      - DEBUG=True
       - DB_ENGINE=django.db.backends.postgresql
-      - DB_NAME=candidatos
-      - DB_USER=postgres
-      - DB_PASSWORD=postgres
+      - DB_NAME=${DB_NAME:-candidatos}
+      - DB_USER=${DB_USER:-postgres}
+      - DB_PASSWORD=${DB_PASSWORD:-troque-por-uma-senha-local}
       - DB_HOST=db
       - DB_PORT=5432
 
@@ -26,11 +25,11 @@ services:
     volumes:
       - postgres_data_candidatos:/var/lib/postgresql/data
     environment:
-      - POSTGRES_DB=candidatos
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=${DB_NAME:-candidatos}
+      - POSTGRES_USER=${DB_USER:-postgres}
+      - POSTGRES_PASSWORD=${DB_PASSWORD:-troque-por-uma-senha-local}
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
 
 volumes:
   postgres_data_candidatos:
